@@ -8,6 +8,7 @@ use App\Http\Controllers\ClientReminderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\FieldReportController;
+use App\Http\Controllers\GeneralNoteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\UserManagementController;
@@ -100,6 +101,14 @@ Route::middleware(['auth', 'active', 'nocache'])->group(function () {
 
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])
         ->name('notifications.read');
+
+    Route::prefix('notes')->name('notes.')->group(function () {
+        Route::get('/', [GeneralNoteController::class, 'index'])->name('index');
+        Route::post('/', [GeneralNoteController::class, 'store'])
+            ->middleware('role:Admin')
+            ->name('store');
+        Route::patch('/{note}/read', [GeneralNoteController::class, 'markRead'])->name('read');
+    });
 
     Route::prefix('users')->name('users.')->middleware('can:manage users')->group(function () {
         Route::get('/', [UserManagementController::class, 'index'])->name('index');

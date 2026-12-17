@@ -41,6 +41,7 @@ class DashboardController extends Controller
         $maxMonthly = max(1, collect($monthlyMeetings)->max('count'));
 
         $reportsPerEmployee = User::where('role', User::ROLE_COMMERCIALE)
+            ->where('status', User::STATUS_ACTIVE)
             ->orderBy('name')
             ->get()
             ->map(function (User $emp) {
