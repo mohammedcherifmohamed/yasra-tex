@@ -15,10 +15,17 @@
     @if ($report->canBeEditedBy(auth()->user()))
       <a href="{{ route('reports.edit', $report) }}" class="btn btn-p">Modifier</a>
     @endif
-    <a href="{{ route('reports.pdf', $report) }}" class="btn">
-      <i data-lucide="file-down" class="w-4 h-4"></i>
-      <span>Exporter PDF</span>
-    </a>
+    @role('Admin')
+      <a href="{{ route('reports.pdf.preview', $report) }}" class="btn">
+        <i data-lucide="file-down" class="w-4 h-4"></i>
+        <span>Exporter PDF</span>
+      </a>
+    @else
+      <a href="{{ route('reports.pdf', $report) }}" class="btn">
+        <i data-lucide="file-down" class="w-4 h-4"></i>
+        <span>Exporter PDF</span>
+      </a>
+    @endrole
     <a href="{{ route('reports.index') }}" class="btn">Retour</a>
   </div>
 </div>
@@ -30,24 +37,44 @@
 @endif
 
 <div class="grid lg:grid-cols-3 gap-4">
-  <div class="bg-sf border border-ln rounded-xl p-5 space-y-3 h-fit">
-    <h2 class="font-semibold text-base">Informations générales</h2>
-    <dl class="space-y-2 text-sm">
-      <div class="flex justify-between gap-2"><dt class="text-mu">Employé</dt><dd class="text-right font-medium">{{ $report->employee->name }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Date</dt><dd class="text-right">{{ $report->report_date->format('d/m/Y') }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Total RDV</dt><dd class="text-right">{{ $report->meetings->count() }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Revenu total</dt><dd class="text-right font-semibold text-ok">{{ number_format($report->meetings->sum('total_income'), 2, ',', ' ') }} DA</dd></div>
-    </dl>
-    @if ($report->notes)
-      <div class="pt-3 border-t border-ln">
-        <div class="text-xs font-medium text-mu uppercase mb-1">Notes générales</div>
-        <p class="text-sm whitespace-pre-line">{{ $report->notes }}</p>
-      </div>
-    @endif
-    @if ($report->commercial_comment)
-      <div class="pt-3 border-t border-ln">
-        <div class="text-xs font-medium text-mu uppercase mb-1">Commentaire commercial</div>
-        <p class="text-sm whitespace-pre-line">{{ $report->commercial_comment }}</p>
+  <div class="space-y-4 h-fit">
+    <div class="bg-sf border border-ln rounded-xl p-5 space-y-3">
+      <h2 class="font-semibold text-base">Informations générales</h2>
+      <dl class="space-y-2 text-sm">
+        <div class="flex justify-between gap-2"><dt class="text-mu">Employé</dt><dd class="text-right font-medium">{{ $report->employee->name }}</dd></div>
+        <div class="flex justify-between gap-2"><dt class="text-mu">Date</dt><dd class="text-right">{{ $report->report_date->format('d/m/Y') }}</dd></div>
+        <div class="flex justify-between gap-2"><dt class="text-mu">Total RDV</dt><dd class="text-right">{{ $report->meetings->count() }}</dd></div>
+        <div class="flex justify-between gap-2"><dt class="text-mu">Revenu total</dt><dd class="text-right font-semibold text-ok">{{ number_format($report->meetings->sum('total_income'), 2, ',', ' ') }} DA</dd></div>
+      </dl>
+      @if ($report->notes)
+        <div class="pt-3 border-t border-ln">
+          <div class="text-xs font-medium text-mu uppercase mb-1">Notes générales</div>
+          <p class="text-sm whitespace-pre-line">{{ $report->notes }}</p>
+        </div>
+      @endif
+      @if ($report->commercial_comment)
+        <div class="pt-3 border-t border-ln">
+          <div class="text-xs font-medium text-mu uppercase mb-1">Commentaire commercial</div>
+          <p class="text-sm whitespace-pre-line">{{ $report->commercial_comment }}</p>
+        </div>
+      @endif
+    </div>
+
+    @php $reportClient = $report->client ?? $report->meetings->first()?->client; @endphp
+    @if ($reportClient)
+      <div class="bg-sf border border-ln rounded-xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-semibold text-base">Détails du client</h2>
+          <a href="{{ route('clients.show', $reportClient) }}" class="text-xs text-ac hover:underline">Voir fiche →</a>
+        </div>
+        <dl class="space-y-2 text-sm">
+          <div class="flex justify-between gap-2"><dt class="text-mu">Nom</dt><dd class="text-right font-medium">{{ $reportClient->name }}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-mu">Type</dt><dd class="text-right">{{ $reportClient->client_type }} @if($reportClient->stars)({{ $reportClient->stars }}★)@endif</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-mu">Ville</dt><dd class="text-right">{{ $reportClient->city }}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-mu">Contact</dt><dd class="text-right">{{ $reportClient->contact_name ?? '—' }}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-mu">Téléphone</dt><dd class="text-right">{{ $reportClient->phone ?? '—' }}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-mu">Email</dt><dd class="text-right break-all">{{ $reportClient->email ?? '—' }}</dd></div>
+        </dl>
       </div>
     @endif
   </div>

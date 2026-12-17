@@ -20,7 +20,7 @@ class FieldReportController extends Controller
     {
         $user = $request->user();
         $query = FieldReport::query()
-            ->with(['employee', 'meetings.client'])
+            ->with(['client', 'employee', 'meetings.client'])
             ->withCount('meetings');
 
         if (! $user->hasRole(User::ROLE_ADMIN)) {
@@ -32,8 +32,13 @@ class FieldReportController extends Controller
             if ($clientId = $request->input('client_id')) {
                 $query->whereHas('meetings', fn ($mq) => $mq->where('client_id', $clientId));
             }
-            if ($date = $request->input('date')) {
-                $query->whereDate('report_date', $date);
+            if ($month = $request->input('month')) {
+                try {
+                    $parsed = \Carbon\Carbon::createFromFormat('Y-m', $month);
+                    $query->whereYear('report_date', $parsed->year)
+                        ->whereMonth('report_date', $parsed->month);
+                } catch (\Throwable) {
+                }
             }
         }
 
@@ -168,7 +173,7 @@ class FieldReportController extends Controller
             abort(403, 'Accès refusé.');
         }
 
-        $report->load(['employee', 'validator', 'meetings.client', 'meetings.attachments']);
+        $report->load(['client', 'employee', 'validator', 'meetings.client', 'meetings.attachments']);
         $clients = Client::where('status', '!=', Client::STATUS_INACTIF)
             ->when(! $user->hasRole(User::ROLE_ADMIN), fn ($q) => $q->where('assigned_agent_id', $user->id))
             ->orderBy('name')
@@ -338,6 +343,13 @@ class FieldReportController extends Controller
             ->with('success', 'Demande de correction envoyée.');
     }
 
+    public function pdfPreview(FieldReport $report): View
+    {
+        $report->load(['client', 'employee', 'validator', 'meetings.client', 'meetings.attachments']);
+
+        return view('reports.pdf-preview', compact('report'));
+    }
+
     public function exportPdf(Request $request, FieldReport $report): Response
     {
         $user = $request->user();
@@ -347,7 +359,22 @@ class FieldReportController extends Controller
 
         $report->load(['client', 'employee', 'validator', 'meetings.client', 'meetings.attachments']);
 
-        $pdf = Pdf::loadView('reports.pdf', compact('report'));
+        $excludedMeetings = array_map('intval', (array) $request->input('exclude_meetings', []));
+        $excludedDetails = array_map('intval', (array) $request->input('exclude_details', []));
+        $hideNotes = $request->boolean('hide_notes');
+        $hideProformas = $request->boolean('hide_proformas');
+        $hideFactures = $request->boolean('hide_factures');
+        $hideIncome = $request->boolean('hide_income');
+
+        $pdf = Pdf::loadView('reports.pdf', compact(
+            'report',
+            'excludedMeetings',
+            'excludedDetails',
+            'hideNotes',
+            'hideProformas',
+            'hideFactures',
+            'hideIncome'
+        ));
 
         return $pdf->download("rapport-{$report->number}.pdf");
     }

@@ -89,7 +89,13 @@ Route::middleware(['auth', 'active', 'nocache'])->group(function () {
         Route::patch('/{report}/correction', [FieldReportController::class, 'requestCorrection'])
             ->middleware('can:validate reports')
             ->name('correction');
-        Route::get('/{report}/pdf', [FieldReportController::class, 'exportPdf'])->name('pdf');
+        Route::get('/{report}/pdf-preview', [FieldReportController::class, 'pdfPreview'])
+            ->middleware('role:Admin')
+            ->name('pdf.preview');
+        Route::match(['get', 'post'], '/{report}/pdf', [FieldReportController::class, 'exportPdf'])->name('pdf');
+        Route::post('/{report}/pdf-download', [FieldReportController::class, 'exportPdf'])
+            ->middleware('role:Admin')
+            ->name('pdf.download');
     });
 
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])

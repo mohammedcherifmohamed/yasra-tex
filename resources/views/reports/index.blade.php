@@ -30,11 +30,11 @@
         @endforeach
       </select>
 
-      <input type="date" name="date" value="{{ request('date') }}" class="inp w-auto">
+      <input type="month" name="month" value="{{ request('month') }}" class="inp w-auto">
     @endrole
 
     <button type="submit" class="btn">Filtrer</button>
-    @if (request()->hasAny(['q', 'status', 'employee_id', 'client_id', 'date']))
+    @if (request()->hasAny(['q', 'status', 'employee_id', 'client_id', 'month']))
       <a href="{{ route('reports.index') }}" class="btn text-mu">Réinitialiser</a>
     @endif
   </form>
@@ -83,10 +83,15 @@
             @endrole
             <td class="py-3 px-4 text-mu">{{ $report->meetings_count }}</td>
             <td class="py-3 px-4 text-xs">
-              @php $lastMeeting = $report->meetings->sortByDesc('meeting_at')->first(); @endphp
-              @if ($lastMeeting)
-                <div class="font-medium text-ink">{{ $lastMeeting->client->name }}</div>
-                <div class="text-mu">{{ $lastMeeting->meeting_at->format('d/m/Y H:i') }} — {{ \Illuminate\Support\Str::limit($lastMeeting->details ?? '', 15) }}</div>
+              @php
+                $lastMeeting = $report->meetings->sortByDesc('meeting_at')->first();
+                $displayClient = $lastMeeting?->client ?? $report->client;
+              @endphp
+              @if ($displayClient)
+                <a href="{{ route('clients.show', $displayClient) }}" class="font-medium text-ac hover:underline">{{ $displayClient->name }}</a>
+                @if ($lastMeeting)
+                  <div class="text-mu">{{ $lastMeeting->meeting_at->format('d/m/Y H:i') }} — {{ \Illuminate\Support\Str::limit($lastMeeting->details ?? '', 15) }}</div>
+                @endif
               @else
                 <span class="text-mu">—</span>
               @endif
@@ -107,7 +112,11 @@
             <td class="py-3 px-4 text-right">
               <div class="inline-flex items-center gap-2">
                 <a href="{{ route('reports.show', $report) }}" class="btn text-xs py-1 px-2.5">Voir</a>
-                <a href="{{ route('reports.pdf', $report) }}" class="btn text-xs py-1 px-2.5">PDF</a>
+                @role('Admin')
+                  <a href="{{ route('reports.pdf.preview', $report) }}" class="btn text-xs py-1 px-2.5">PDF</a>
+                @else
+                  <a href="{{ route('reports.pdf', $report) }}" class="btn text-xs py-1 px-2.5">PDF</a>
+                @endrole
               </div>
             </td>
           </tr>

@@ -50,9 +50,17 @@
 </head>
 <body>
 @php
-  $client = $report->client ?? $report->meetings->first()?->client;
-  $totalIncome = $report->meetings->sum('total_income');
-  $allAttachments = $report->meetings->flatMap->attachments;
+  $excludedMeetings = $excludedMeetings ?? [];
+  $excludedDetails = $excludedDetails ?? [];
+  $hideNotes = $hideNotes ?? false;
+  $hideProformas = $hideProformas ?? false;
+  $hideFactures = $hideFactures ?? false;
+  $hideIncome = $hideIncome ?? false;
+
+  $visibleMeetings = $report->meetings->reject(fn ($m) => in_array($m->id, $excludedMeetings, true));
+  $client = $report->client ?? $visibleMeetings->first()?->client ?? $report->meetings->first()?->client;
+  $totalIncome = $visibleMeetings->sum('total_income');
+  $allAttachments = $visibleMeetings->flatMap->attachments;
   $proformas = $allAttachments->where('type', 'proforma');
   $factures = $allAttachments->where('type', 'facture');
   $statusClass = match($report->status) {
@@ -104,19 +112,24 @@
   <tr>
     <td class="lbl">Qui a contacté</td>
     <td class="val">{{ $client?->contact_name ?? '—' }}</td>
-    <td class="lbl">Revenu total</td>
-    <td class="val income">{{ number_format($totalIncome, 0, ',', ' ') }} DA</td>
+    @if (! $hideIncome)
+      <td class="lbl">Revenu total</td>
+      <td class="val income">{{ number_format($totalIncome, 0, ',', ' ') }} DA</td>
+    @else
+      <td class="lbl"></td>
+      <td class="val"></td>
+    @endif
   </tr>
 </table>
 
-<div class="section-title">Rendez-vous ({{ $report->meetings->count() }})</div>
-@if ($report->meetings->isNotEmpty())
+<div class="section-title">Rendez-vous ({{ $visibleMeetings->count() }})</div>
+@if ($visibleMeetings->isNotEmpty())
   <table class="rdv-table">
-    @foreach ($report->meetings as $m)
+    @foreach ($visibleMeetings as $m)
       <tr>
         <td class="rdv-dot">•</td>
         <td class="rdv-date">{{ $m->meeting_at->format('d/m/Y') }}</td>
-        <td>{{ $m->details ?? '—' }}</td>
+        <td>{{ in_array($m->id, $excludedDetails, true) ? '—' : ($m->details ?? '—') }}</td>
       </tr>
     @endforeach
   </table>
@@ -124,13 +137,16 @@
   <div style="color:#667381; font-size:10.5px;">Aucun rendez-vous enregistré.</div>
 @endif
 
-@if ($report->notes)
+@if ($report->notes && ! $hideNotes)
   <div class="section-title">Notes</div>
   <div class="notes-box">{{ $report->notes }}</div>
 @endif
 
-<div class="section-title">Documents joints</div>
+@if (! $hideProformas || ! $hideFactures)
+  <div class="section-title">Documents joints</div>
+@endif
 
+@if (! $hideProformas)
 <table class="doc-card">
   <tr>
     <td>
@@ -148,7 +164,9 @@
     </td>
   </tr>
 </table>
+@endif
 
+@if (! $hideFactures)
 <table class="doc-card">
   <tr>
     <td>
@@ -166,6 +184,7 @@
     </td>
   </tr>
 </table>
+@endif
 
 <table class="sigs">
   <tr>
