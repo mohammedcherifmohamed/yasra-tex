@@ -22,16 +22,16 @@
           <option value="{{ $emp->id }}" {{ (string) request('employee_id') === (string) $emp->id ? 'selected' : '' }}>{{ $emp->name }}</option>
         @endforeach
       </select>
-
-      <select name="client_id" class="inp w-auto">
-        <option value="">Tous les clients</option>
-        @foreach ($clients as $c)
-          <option value="{{ $c->id }}" {{ (string) request('client_id') === (string) $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
-        @endforeach
-      </select>
-
-      <input type="month" name="month" value="{{ request('month') }}" class="inp w-auto">
     @endrole
+
+    <select name="client_id" class="inp w-auto">
+      <option value="">Tous les clients</option>
+      @foreach ($clients as $c)
+        <option value="{{ $c->id }}" {{ (string) request('client_id') === (string) $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+      @endforeach
+    </select>
+
+    <input type="month" name="month" value="{{ request('month') }}" class="inp w-auto">
 
     <button type="submit" class="btn">Filtrer</button>
     @if (request()->hasAny(['q', 'status', 'employee_id', 'client_id', 'month']))

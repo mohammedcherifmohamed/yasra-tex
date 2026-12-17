@@ -53,6 +53,21 @@ body{background:var(--bg);color:var(--ink)}
   if (window.lucide) {
     lucide.createIcons();
   }
+
+  function toggleActionMenu(btn) {
+    const menu = btn.nextElementSibling;
+    const isHidden = menu.classList.contains('hidden');
+    document.querySelectorAll('.action-menu').forEach(m => m.classList.add('hidden'));
+    if (isHidden) {
+      menu.classList.remove('hidden');
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.relative')) {
+      document.querySelectorAll('.action-menu').forEach(m => m.classList.add('hidden'));
+    }
+  });
 </script>
 @stack('scripts')
 </body>

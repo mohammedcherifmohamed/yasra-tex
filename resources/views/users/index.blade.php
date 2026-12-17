@@ -48,25 +48,27 @@
               {{ $u->last_login_at ? $u->last_login_at->format('d/m/Y H:i') : 'Jamais' }}
             </td>
             <td class="py-3 px-4 text-right">
-              <div class="inline-flex items-center gap-2">
-                <a href="{{ route('users.edit', $u) }}" class="btn text-xs py-1 px-2.5">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  <span>Modifier</span>
-                </a>
-                @if ($u->id !== auth()->id())
-                  <form method="POST" action="{{ route('users.toggle-status', $u) }}" class="inline">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="btn text-xs py-1 px-2.5 {{ $u->isActive() ? 'text-ko hover:border-ko' : 'text-ok hover:border-ok' }}">
-                      {{ $u->isActive() ? 'Désactiver' : 'Réactiver' }}
-                    </button>
-                  </form>
-                  <form method="POST" action="{{ route('users.destroy', $u) }}" class="inline" onsubmit="return confirm('Supprimer cet utilisateur ?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn text-xs py-1 px-2.5 text-ko hover:border-ko">Supprimer</button>
-                  </form>
-                @endif
+              <div class="relative inline-block text-left">
+                <button type="button" onclick="toggleActionMenu(this)" class="p-1.5 rounded-lg border border-ln bg-sf text-mu hover:text-ink hover:border-ac transition-colors" aria-label="Actions">
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+                <div class="action-menu hidden absolute right-0 mt-1 w-40 bg-sf border border-ln rounded-xl shadow-lg z-30 py-1 text-left">
+                  <a href="{{ route('users.edit', $u) }}" class="block px-3.5 py-2 text-xs text-ink hover:bg-bg">Modifier</a>
+                  @if ($u->id !== auth()->id())
+                    <form method="POST" action="{{ route('users.toggle-status', $u) }}">
+                      @csrf
+                      @method('PATCH')
+                      <button type="submit" class="w-full text-left px-3.5 py-2 text-xs hover:bg-bg {{ $u->isActive() ? 'text-ko' : 'text-ok' }}">
+                        {{ $u->isActive() ? 'Désactiver' : 'Réactiver' }}
+                      </button>
+                    </form>
+                    <form method="POST" action="{{ route('users.destroy', $u) }}" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="w-full text-left px-3.5 py-2 text-xs text-ko hover:bg-bg">Supprimer</button>
+                    </form>
+                  @endif
+                </div>
               </div>
             </td>
           </tr>

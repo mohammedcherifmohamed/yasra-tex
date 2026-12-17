@@ -25,20 +25,23 @@ class FieldReportController extends Controller
 
         if (! $user->hasRole(User::ROLE_ADMIN)) {
             $query->where('employee_id', $user->id);
-        } else {
-            if ($employeeId = $request->input('employee_id')) {
-                $query->where('employee_id', $employeeId);
-            }
-            if ($clientId = $request->input('client_id')) {
-                $query->whereHas('meetings', fn ($mq) => $mq->where('client_id', $clientId));
-            }
-            if ($month = $request->input('month')) {
-                try {
-                    $parsed = \Carbon\Carbon::createFromFormat('Y-m', $month);
-                    $query->whereYear('report_date', $parsed->year)
-                        ->whereMonth('report_date', $parsed->month);
-                } catch (\Throwable) {
-                }
+        } elseif ($employeeId = $request->input('employee_id')) {
+            $query->where('employee_id', $employeeId);
+        }
+
+        if ($clientId = $request->input('client_id')) {
+            $query->where(function ($cq) use ($clientId) {
+                $cq->where('client_id', $clientId)
+                    ->orWhereHas('meetings', fn ($mq) => $mq->where('client_id', $clientId));
+            });
+        }
+
+        if ($month = $request->input('month')) {
+            try {
+                $parsed = \Carbon\Carbon::createFromFormat('Y-m', $month);
+                $query->whereYear('report_date', $parsed->year)
+                    ->whereMonth('report_date', $parsed->month);
+            } catch (\Throwable) {
             }
         }
 

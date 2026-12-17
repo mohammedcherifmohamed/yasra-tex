@@ -46,7 +46,7 @@ class ClientController extends Controller
             $query->where('client_type', $type);
         }
 
-        if ($agentId = $request->input('agent_id')) {
+        if ($user->hasRole(User::ROLE_ADMIN) && ($agentId = $request->input('agent_id'))) {
             $query->where('assigned_agent_id', $agentId);
         }
 

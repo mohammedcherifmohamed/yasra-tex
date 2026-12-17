@@ -85,7 +85,7 @@
         <h2 class="font-semibold text-base">Chronologie des rendez-vous ({{ $report->meetings->count() }})</h2>
         @if (! $report->isValidated())
           @can('create reports')
-            <button type="button" onclick="document.getElementById('add-rdv-modal').classList.remove('hidden')" class="btn text-xs">
+            <button type="button" onclick="document.getElementById('add-rdv-modal').classList.remove('hidden')" class="btn btn-p text-xs">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Ajouter un rendez-vous</span>
             </button>

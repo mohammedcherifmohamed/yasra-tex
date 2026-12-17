@@ -19,12 +19,14 @@
         <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
       @endforeach
     </select>
-    <select name="agent_id" class="inp w-auto">
-      <option value="">Tous les agents</option>
-      @foreach ($agents as $agent)
-        <option value="{{ $agent->id }}" {{ (string) request('agent_id') === (string) $agent->id ? 'selected' : '' }}>{{ $agent->name }}</option>
-      @endforeach
-    </select>
+    @role('Admin')
+      <select name="agent_id" class="inp w-auto">
+        <option value="">Tous les agents</option>
+        @foreach ($agents as $agent)
+          <option value="{{ $agent->id }}" {{ (string) request('agent_id') === (string) $agent->id ? 'selected' : '' }}>{{ $agent->name }}</option>
+        @endforeach
+      </select>
+    @endrole
     <button type="submit" class="btn">Filtrer</button>
     @if (request()->hasAny(['q', 'client_type', 'status', 'agent_id']))
       <a href="{{ route('clients.index') }}" class="btn text-mu">Réinitialiser</a>
@@ -58,6 +60,7 @@
           <th class="py-3 px-4 font-medium">Ville</th>
           <th class="py-3 px-4 font-medium">Contact</th>
           <th class="py-3 px-4 font-medium">Téléphone</th>
+          <th class="py-3 px-4 font-medium">Commercial</th>
           <th class="py-3 px-4 font-medium">Statut</th>
           <th class="py-3 px-4 font-medium">RDV</th>
           <th class="py-3 px-4 font-medium text-right">Actions</th>
@@ -76,6 +79,7 @@
             <td class="py-3 px-4 text-mu">{{ $client->city }}</td>
             <td class="py-3 px-4 text-mu">{{ $client->contact_name ?? '—' }}</td>
             <td class="py-3 px-4 text-mu">{{ $client->phone ?? '—' }}</td>
+            <td class="py-3 px-4 text-mu">{{ $client->assignedAgent?->name ?? '—' }}</td>
             <td class="py-3 px-4">
               @php
                 $badge = match($client->status) {
@@ -90,33 +94,38 @@
             </td>
             <td class="py-3 px-4 text-mu">{{ $client->meetings_count }}</td>
             <td class="py-3 px-4 text-right">
-              <div class="inline-flex items-center gap-2">
-                <a href="{{ route('clients.show', $client) }}" class="btn text-xs py-1 px-2.5">Voir</a>
-                @can('manage clients')
-                  <a href="{{ route('clients.edit', $client) }}" class="btn text-xs py-1 px-2.5">Modifier</a>
-                @endcan
-                @can('deactivate clients')
-                  <form method="POST" action="{{ route('clients.toggle-status', $client) }}" class="inline">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="btn text-xs py-1 px-2.5 {{ $client->isActive() ? 'text-ko hover:border-ko' : 'text-ok hover:border-ok' }}">
-                      {{ $client->isActive() ? 'Désactiver' : 'Réactiver' }}
-                    </button>
-                  </form>
-                @endcan
-                @role('Admin')
-                  <form method="POST" action="{{ route('clients.destroy', $client) }}" class="inline" onsubmit="return confirm('Supprimer ce client ?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn text-xs py-1 px-2.5 text-ko hover:border-ko">Supprimer</button>
-                  </form>
-                @endrole
+              <div class="relative inline-block text-left">
+                <button type="button" onclick="toggleActionMenu(this)" class="p-1.5 rounded-lg border border-ln bg-sf text-mu hover:text-ink hover:border-ac transition-colors" aria-label="Actions">
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+                <div class="action-menu hidden absolute right-0 mt-1 w-40 bg-sf border border-ln rounded-xl shadow-lg z-30 py-1 text-left">
+                  <a href="{{ route('clients.show', $client) }}" class="block px-3.5 py-2 text-xs text-ink hover:bg-bg">Voir</a>
+                  @can('manage clients')
+                    <a href="{{ route('clients.edit', $client) }}" class="block px-3.5 py-2 text-xs text-ink hover:bg-bg">Modifier</a>
+                  @endcan
+                  @can('deactivate clients')
+                    <form method="POST" action="{{ route('clients.toggle-status', $client) }}">
+                      @csrf
+                      @method('PATCH')
+                      <button type="submit" class="w-full text-left px-3.5 py-2 text-xs hover:bg-bg {{ $client->isActive() ? 'text-ko' : 'text-ok' }}">
+                        {{ $client->isActive() ? 'Désactiver' : 'Réactiver' }}
+                      </button>
+                    </form>
+                  @endcan
+                  @role('Admin')
+                    <form method="POST" action="{{ route('clients.destroy', $client) }}" onsubmit="return confirm('Supprimer ce client ?')">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="w-full text-left px-3.5 py-2 text-xs text-ko hover:bg-bg">Supprimer</button>
+                    </form>
+                  @endrole
+                </div>
               </div>
             </td>
           </tr>
         @empty
           <tr>
-            <td colspan="8" class="py-8 px-4 text-center text-mu">Aucun client trouvé pour ces critères.</td>
+            <td colspan="9" class="py-8 px-4 text-center text-mu">Aucun client trouvé pour ces critères.</td>
           </tr>
         @endforelse
       </tbody>
