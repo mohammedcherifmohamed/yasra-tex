@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ClientsExcelExport;
 use App\Models\Client;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -9,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ClientController extends Controller
 {
@@ -58,6 +60,11 @@ class ClientController extends Controller
         $types = Client::TYPES;
 
         return view('clients.index', compact('clients', 'agents', 'statuses', 'types'));
+    }
+
+    public function export(Request $request, ClientsExcelExport $exporter): StreamedResponse
+    {
+        return $exporter->download($request);
     }
 
     public function create(): View

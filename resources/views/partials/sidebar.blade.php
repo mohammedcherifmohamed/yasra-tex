@@ -17,10 +17,10 @@
     @endauth
   </div>
 
-  <nav class="flex md:flex-col gap-1 p-2 overflow-x-auto">
+  <nav class="flex md:flex-col gap-1 p-2 overflow-x-auto no-scrollbar">
     @can('view dashboard')
       <a href="{{ route('home') }}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
+         class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
         <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
         <span>Tableau de bord</span>
       </a>
@@ -28,7 +28,7 @@
 
     @can('manage clients')
       <a href="{{ route('clients.index') }}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('clients.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
+         class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('clients.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
         <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
         <span>Clients</span>
       </a>
@@ -36,7 +36,7 @@
 
     @can('manage employees')
       <a href="{{ route('employees.index') }}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('employees.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
+         class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('employees.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
         <i data-lucide="id-card" class="w-4 h-4 shrink-0"></i>
         <span>Employés</span>
       </a>
@@ -44,7 +44,7 @@
 
     @can('view reports')
       <a href="{{ route('reports.index') }}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('reports.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
+         class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('reports.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
         <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
         <span>Rapports</span>
       </a>
@@ -52,7 +52,7 @@
 
     @can('manage users')
       <a href="{{ route('users.index') }}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('users.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
+         class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('users.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
         <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
         <span>Utilisateurs</span>
       </a>
@@ -60,7 +60,7 @@
 
     @role('Admin')
       <a href="{{ route('roles.index') }}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('roles.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
+         class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('roles.*') ? 'on' : 'text-mu hover:bg-bg hover:text-ink' }}">
         <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
         <span>Rôles & Permissions</span>
       </a>

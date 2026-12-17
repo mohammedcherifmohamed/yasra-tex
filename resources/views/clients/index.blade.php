@@ -31,12 +31,21 @@
     @endif
   </form>
 
-  @can('manage clients')
-    <a href="{{ route('clients.create') }}" class="btn btn-p">
-      <i data-lucide="plus" class="w-4 h-4"></i>
-      <span>Nouveau client</span>
-    </a>
-  @endcan
+  <div class="flex items-center gap-2">
+    @role('Admin')
+      <a href="{{ route('clients.export', request()->query()) }}" class="btn">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-ok"></i>
+        <span>Exporter Excel</span>
+      </a>
+    @endrole
+
+    @can('manage clients')
+      <a href="{{ route('clients.create') }}" class="btn btn-p">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>Nouveau client</span>
+      </a>
+    @endcan
+  </div>
 </div>
 
 <div class="bg-sf border border-ln rounded-xl overflow-hidden">

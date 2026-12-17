@@ -35,6 +35,9 @@ Route::middleware(['auth', 'active', 'nocache'])->group(function () {
 
     Route::prefix('clients')->name('clients.')->middleware('can:manage clients')->group(function () {
         Route::get('/', [ClientController::class, 'index'])->name('index');
+        Route::get('/export', [ClientController::class, 'export'])
+            ->middleware('role:Admin')
+            ->name('export');
         Route::get('/create', [ClientController::class, 'create'])->name('create');
         Route::post('/', [ClientController::class, 'store'])->name('store');
         Route::get('/{client}', [ClientController::class, 'show'])->name('show');

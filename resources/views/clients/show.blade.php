@@ -25,18 +25,18 @@
 </div>
 
 <div class="grid lg:grid-cols-3 gap-4">
-  <div class="bg-sf border border-ln rounded-xl p-5 space-y-3">
+  <div class="bg-sf border border-ln rounded-xl p-4 sm:p-5 space-y-3">
     <h2 class="font-semibold text-base">Informations</h2>
-    <dl class="space-y-2 text-sm">
-      <div class="flex justify-between gap-2"><dt class="text-mu">Adresse</dt><dd class="text-right">{{ $client->address ?? '—' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Contact</dt><dd class="text-right">{{ $client->contact_name ?? '—' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Téléphone</dt><dd class="text-right">{{ $client->phone ?? '—' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Email</dt><dd class="text-right">{{ $client->email ?? '—' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Chambres</dt><dd class="text-right">{{ $client->rooms_count ?? '—' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Piscine</dt><dd class="text-right">{{ $client->has_pool ? 'Oui' : 'Non' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Restaurant</dt><dd class="text-right">{{ $client->has_restaurant ? 'Oui' : 'Non' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Salle des fêtes</dt><dd class="text-right">{{ $client->has_event_hall ? 'Oui' : 'Non' }}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="text-mu">Agent assigné</dt><dd class="text-right">{{ $client->assignedAgent?->name ?? '—' }}</dd></div>
+    <dl class="divide-y divide-ln text-sm">
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Adresse</dt><dd class="sm:text-right break-words font-medium sm:font-normal">{{ $client->address ?? '—' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Contact</dt><dd class="sm:text-right break-words font-medium sm:font-normal">{{ $client->contact_name ?? '—' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Téléphone</dt><dd class="sm:text-right break-words font-medium sm:font-normal">{{ $client->phone ?? '—' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Email</dt><dd class="sm:text-right break-all font-medium sm:font-normal">{{ $client->email ?? '—' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Chambres</dt><dd class="sm:text-right font-medium sm:font-normal">{{ $client->rooms_count ?? '—' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Piscine</dt><dd class="sm:text-right font-medium sm:font-normal">{{ $client->has_pool ? 'Oui' : 'Non' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Restaurant</dt><dd class="sm:text-right font-medium sm:font-normal">{{ $client->has_restaurant ? 'Oui' : 'Non' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Salle des fêtes</dt><dd class="sm:text-right font-medium sm:font-normal">{{ $client->has_event_hall ? 'Oui' : 'Non' }}</dd></div>
+      <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2"><dt class="text-xs sm:text-sm text-mu">Agent assigné</dt><dd class="sm:text-right font-medium sm:font-normal">{{ $client->assignedAgent?->name ?? '—' }}</dd></div>
     </dl>
 
     @if ($client->notes)
@@ -78,7 +78,7 @@
     <div class="px-5 py-3 border-b border-ln font-semibold text-base">Historique des rendez-vous ({{ $client->meetings->count() }})</div>
     <div class="divide-y divide-ln text-sm">
       @forelse ($client->meetings as $m)
-        <div class="p-4 flex items-start justify-between gap-3">
+        <div class="p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3">
           <div>
             <div class="font-medium">
               <a href="{{ route('reports.show', $m->field_report_id) }}" class="text-ac hover:underline">{{ $m->report->number }}</a>
@@ -86,7 +86,7 @@
             </div>
             <p class="text-xs text-mu mt-1">{{ $m->details }}</p>
           </div>
-          <div class="text-right shrink-0">
+          <div class="flex sm:flex-col items-center sm:items-end justify-between sm:text-right shrink-0">
             <div class="text-xs text-mu">{{ $m->meeting_at->format('d/m/Y H:i') }}</div>
             <div class="text-xs font-semibold text-ok mt-0.5">{{ number_format($m->total_income, 2, ',', ' ') }} DA</div>
           </div>

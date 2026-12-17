@@ -345,7 +345,7 @@ class FieldReportController extends Controller
             abort(403, 'Accès refusé.');
         }
 
-        $report->load(['employee', 'validator', 'meetings.client', 'meetings.attachments']);
+        $report->load(['client', 'employee', 'validator', 'meetings.client', 'meetings.attachments']);
 
         $pdf = Pdf::loadView('reports.pdf', compact('report'));
 
