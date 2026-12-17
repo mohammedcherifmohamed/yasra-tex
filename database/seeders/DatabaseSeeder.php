@@ -59,6 +59,30 @@ class DatabaseSeeder extends Seeder
                 'status' => User::STATUS_ACTIVE,
                 'password' => $password,
             ],
+            [
+                'name' => 'Karim D.',
+                'email' => 'karim@yasratex.dz',
+                'phone' => '0550 00 00 03',
+                'role' => User::ROLE_COMMERCIALE,
+                'status' => User::STATUS_ACTIVE,
+                'password' => $password,
+            ],
+            [
+                'name' => 'Lina M.',
+                'email' => 'lina@yasratex.dz',
+                'phone' => '0550 00 00 04',
+                'role' => User::ROLE_COMMERCIALE,
+                'status' => User::STATUS_ACTIVE,
+                'password' => $password,
+            ],
+            [
+                'name' => 'Compte Inactif',
+                'email' => 'inactif@yasratex.dz',
+                'phone' => '0550 00 00 05',
+                'role' => User::ROLE_COMMERCIALE,
+                'status' => User::STATUS_INACTIVE,
+                'password' => $password,
+            ],
         ];
 
         foreach ($accounts as $account) {

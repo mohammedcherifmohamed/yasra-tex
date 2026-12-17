@@ -63,6 +63,7 @@ Route::middleware(['auth', 'active', 'nocache'])->group(function () {
 
     Route::prefix('reports')->name('reports.')->middleware('can:view reports')->group(function () {
         Route::get('/', [FieldReportController::class, 'index'])->name('index');
+        Route::get('/calendar', [FieldReportController::class, 'calendar'])->name('calendar');
         Route::get('/create', [FieldReportController::class, 'create'])
             ->middleware('can:create reports')
             ->name('create');

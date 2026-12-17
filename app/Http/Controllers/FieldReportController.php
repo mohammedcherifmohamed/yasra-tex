@@ -64,6 +64,41 @@ class FieldReportController extends Controller
         return view('reports.index', compact('reports', 'statuses', 'employees', 'clients'));
     }
 
+    public function calendar(Request $request): View
+    {
+        $user = $request->user();
+        $monthParam = $request->input('month', now()->format('Y-m'));
+
+        try {
+            $currentMonth = \Carbon\Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
+        } catch (\Throwable) {
+            $currentMonth = now()->startOfMonth();
+        }
+
+        $prevMonth = $currentMonth->copy()->subMonth()->format('Y-m');
+        $nextMonth = $currentMonth->copy()->addMonth()->format('Y-m');
+
+        $startOfCalendar = $currentMonth->copy()->startOfWeek(\Carbon\Carbon::MONDAY);
+        $endOfCalendar = $currentMonth->copy()->endOfMonth()->endOfWeek(\Carbon\Carbon::SUNDAY);
+
+        $meetings = ReportMeeting::with(['client', 'report.employee'])
+            ->whereBetween('meeting_at', [$startOfCalendar->copy()->startOfDay(), $endOfCalendar->copy()->endOfDay()])
+            ->when(! $user->hasRole(User::ROLE_ADMIN), fn ($q) => $q->whereHas('report', fn ($rq) => $rq->where('employee_id', $user->id)))
+            ->orderBy('meeting_at')
+            ->get();
+
+        $meetingsByDate = $meetings->groupBy(fn ($m) => $m->meeting_at->format('Y-m-d'));
+
+        return view('reports.calendar', compact(
+            'currentMonth',
+            'prevMonth',
+            'nextMonth',
+            'startOfCalendar',
+            'endOfCalendar',
+            'meetingsByDate'
+        ));
+    }
+
     public function create(Request $request): View
     {
         $user = $request->user();

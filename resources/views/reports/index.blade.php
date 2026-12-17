@@ -39,12 +39,18 @@
     @endif
   </form>
 
-  @can('create reports')
-    <a href="{{ route('reports.create') }}" class="btn btn-p">
-      <i data-lucide="file-plus" class="w-4 h-4"></i>
-      <span>Nouveau rapport</span>
+  <div class="flex items-center gap-2">
+    <a href="{{ route('reports.calendar') }}" class="btn">
+      <i data-lucide="calendar" class="w-4 h-4"></i>
+      <span>Calendrier RDV</span>
     </a>
-  @endcan
+    @can('create reports')
+      <a href="{{ route('reports.create') }}" class="btn btn-p">
+        <i data-lucide="file-plus" class="w-4 h-4"></i>
+        <span>Nouveau rapport</span>
+      </a>
+    @endcan
+  </div>
 </div>
 
 <div class="bg-sf border border-ln rounded-xl overflow-hidden">
