@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Client;
+use App\Models\FieldReport;
 use App\Models\User;
 use App\Notifications\QueuedUserInviteNotification;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +19,7 @@ class UserManagementController extends Controller
 {
     public function index(): View
     {
-        $users = User::orderBy('id')->get();
+        $users = User::withTrashed()->orderBy('id')->get();
 
         return view('users.index', compact('users'));
     }
@@ -35,7 +37,7 @@ class UserManagementController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')],
             'phone' => ['nullable', 'string', 'max:30'],
             'role' => ['required', Rule::in($roleNames)],
             'setup_mode' => ['required', 'in:password,invite'],
@@ -52,6 +54,13 @@ class UserManagementController extends Controller
         ]);
 
         $isInvite = $validated['setup_mode'] === 'invite';
+
+        // Free up the email if an archived (soft-deleted) user previously held it
+        $archived = User::onlyTrashed()->where('email', $validated['email'])->first();
+        if ($archived) {
+            $archived->email = 'archived_' . $archived->id . '_' . $archived->email;
+            $archived->save();
+        }
 
         $user = User::create([
             'name' => $validated['name'],
@@ -154,9 +163,38 @@ class UserManagementController extends Controller
         }
 
         DB::table('sessions')->where('user_id', $user->id)->delete();
-        $user->delete();
+
+        $hasData = FieldReport::where('employee_id', $user->id)->exists()
+            || Client::where('assigned_agent_id', $user->id)->exists();
+
+        if ($hasData) {
+            $user->status = User::STATUS_INACTIVE;
+            $user->save();
+            $user->delete();
+
+            return redirect()->route('users.index')
+                ->with('success', 'Utilisateur archivé (conservé pour l\'historique des rapports et clients).');
+        }
+
+        $user->forceDelete();
 
         return redirect()->route('users.index')
             ->with('success', 'Utilisateur supprimé avec succès.');
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $user = User::onlyTrashed()->findOrFail($id);
+
+        if (User::where('email', $user->email)->exists()) {
+            return back()->withErrors(['restore' => 'Impossible de restaurer : un autre compte actif utilise déjà cet email.']);
+        }
+
+        $user->restore();
+        $user->status = User::STATUS_ACTIVE;
+        $user->save();
+
+        return redirect()->route('users.index')
+            ->with('success', 'Utilisateur restauré et réactivé.');
     }
 }

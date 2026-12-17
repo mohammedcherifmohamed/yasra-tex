@@ -119,6 +119,7 @@ Route::middleware(['auth', 'active', 'nocache'])->group(function () {
         Route::patch('/{user}/toggle-status', [UserManagementController::class, 'toggleStatus'])->name('toggle-status');
         Route::patch('/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('reset-password');
         Route::delete('/{user}', [UserManagementController::class, 'destroy'])->name('destroy');
+        Route::post('/{id}/restore', [UserManagementController::class, 'restore'])->name('restore');
     });
 
     Route::prefix('roles')->name('roles.')->middleware('role:Admin')->group(function () {

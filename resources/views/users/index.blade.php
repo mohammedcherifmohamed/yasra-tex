@@ -38,7 +38,9 @@
               </span>
             </td>
             <td class="py-3 px-4">
-              @if ($u->isActive())
+              @if ($u->trashed())
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-bg text-mu">Archivé</span>
+              @elseif ($u->isActive())
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-ok/10 text-ok">Actif</span>
               @else
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-ko/10 text-ko">Inactif</span>
@@ -53,20 +55,27 @@
                   <i data-lucide="more-vertical" class="w-4 h-4"></i>
                 </button>
                 <div class="action-menu hidden absolute right-0 mt-1 w-40 bg-sf border border-ln rounded-xl shadow-lg z-30 py-1 text-left">
-                  <a href="{{ route('users.edit', $u) }}" class="block px-3.5 py-2 text-xs text-ink hover:bg-bg">Modifier</a>
-                  @if ($u->id !== auth()->id())
-                    <form method="POST" action="{{ route('users.toggle-status', $u) }}">
+                  @if ($u->trashed())
+                    <form method="POST" action="{{ route('users.restore', $u->id) }}">
                       @csrf
-                      @method('PATCH')
-                      <button type="submit" class="w-full text-left px-3.5 py-2 text-xs hover:bg-bg {{ $u->isActive() ? 'text-ko' : 'text-ok' }}">
-                        {{ $u->isActive() ? 'Désactiver' : 'Réactiver' }}
-                      </button>
+                      <button type="submit" class="w-full text-left px-3.5 py-2 text-xs text-ok hover:bg-bg">Restaurer</button>
                     </form>
-                    <form method="POST" action="{{ route('users.destroy', $u) }}" onsubmit="return confirm('Supprimer cet utilisateur ?')">
-                      @csrf
-                      @method('DELETE')
-                      <button type="submit" class="w-full text-left px-3.5 py-2 text-xs text-ko hover:bg-bg">Supprimer</button>
-                    </form>
+                  @else
+                    <a href="{{ route('users.edit', $u) }}" class="block px-3.5 py-2 text-xs text-ink hover:bg-bg">Modifier</a>
+                    @if ($u->id !== auth()->id())
+                      <form method="POST" action="{{ route('users.toggle-status', $u) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="w-full text-left px-3.5 py-2 text-xs hover:bg-bg {{ $u->isActive() ? 'text-ko' : 'text-ok' }}">
+                          {{ $u->isActive() ? 'Désactiver' : 'Réactiver' }}
+                        </button>
+                      </form>
+                      <form method="POST" action="{{ route('users.destroy', $u) }}" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="w-full text-left px-3.5 py-2 text-xs text-ko hover:bg-bg">Supprimer</button>
+                      </form>
+                    @endif
                   @endif
                 </div>
               </div>

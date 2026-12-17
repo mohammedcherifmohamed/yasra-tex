@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Client;
 use App\Models\FieldReport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -53,7 +54,20 @@ class EmployeeController extends Controller
         }
 
         DB::table('sessions')->where('user_id', $employee->id)->delete();
-        $employee->delete();
+
+        $hasData = FieldReport::where('employee_id', $employee->id)->exists()
+            || Client::where('assigned_agent_id', $employee->id)->exists();
+
+        if ($hasData) {
+            $employee->status = User::STATUS_INACTIVE;
+            $employee->save();
+            $employee->delete();
+
+            return redirect()->route('employees.index')
+                ->with('success', 'Employé archivé (conservé pour l\'historique des rapports et clients).');
+        }
+
+        $employee->forceDelete();
 
         return redirect()->route('employees.index')
             ->with('success', 'Employé supprimé avec succès.');

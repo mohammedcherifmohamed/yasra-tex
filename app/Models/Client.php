@@ -57,7 +57,7 @@ class Client extends Model
 
     public function assignedAgent(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_agent_id');
+        return $this->belongsTo(User::class, 'assigned_agent_id')->withTrashed();
     }
 
     public function reminders(): HasMany

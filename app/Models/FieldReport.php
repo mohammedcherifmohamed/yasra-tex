@@ -44,7 +44,7 @@ class FieldReport extends Model
 
     public function employee(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'employee_id');
+        return $this->belongsTo(User::class, 'employee_id')->withTrashed();
     }
 
     public function client(): BelongsTo
@@ -54,7 +54,7 @@ class FieldReport extends Model
 
     public function validator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'validated_by');
+        return $this->belongsTo(User::class, 'validated_by')->withTrashed();
     }
 
     public function meetings(): HasMany
